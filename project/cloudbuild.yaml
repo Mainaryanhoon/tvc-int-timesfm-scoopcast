@@ -1,6 +1,4 @@
 substitutions:
-  _REGION: us-central1
-  _REPOSITORY: scoopcast
   _IMAGE_TAG: latest
   _API_URL: ""
 
@@ -11,12 +9,12 @@ steps:
       - --build-arg
       - NEXT_PUBLIC_API_URL=${_API_URL}
       - --tag
-      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/scoopcast-web:${_IMAGE_TAG}
+      - gcr.io/${PROJECT_ID}/scoopcast-web:${_IMAGE_TAG}
       - .
     dir: project
 
 images:
-  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPOSITORY}/scoopcast-web:${_IMAGE_TAG}
+  - gcr.io/${PROJECT_ID}/scoopcast-web:${_IMAGE_TAG}
 
 options:
   logging: CLOUD_LOGGING_ONLY

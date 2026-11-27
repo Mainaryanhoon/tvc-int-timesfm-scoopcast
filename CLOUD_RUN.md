@@ -7,21 +7,17 @@ The dashboard and forecasting API run as separate Cloud Run services:
 
 ## Prerequisites
 
-Set your project and region, and make sure you have permissions to enable APIs, create Artifact Registry repositories, run Cloud Build, and deploy Cloud Run services.
+Set your project and region, and make sure you have permissions to enable APIs, run Cloud Build, and deploy Cloud Run services.
 
 ```bash
 PROJECT_ID="your-gcp-project-id"
 REGION="us-central1"
-REPOSITORY="scoopcast"
 IMAGE_TAG="v0.1.0"
 gcloud config set project "$PROJECT_ID"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
-gcloud artifacts repositories create "$REPOSITORY" \
-  --repository-format=docker \
-  --location="$REGION"
 ```
 
-Create the repository only once. If it already exists, skip that command.
+The image names below use `gcr.io/$PROJECT_ID`. On projects where Container Registry has been migrated, Google routes these names through Artifact Registry.
 
 ## Build and deploy the API first
 
@@ -30,24 +26,27 @@ Run these commands from the repository root:
 ```bash
 gcloud builds submit . \
   --config=timesfm_retail_mvp/cloudbuild.yaml \
-  --substitutions="_REGION=${REGION},_REPOSITORY=${REPOSITORY},_IMAGE_TAG=${IMAGE_TAG}"
+  --substitutions="_IMAGE_TAG=${IMAGE_TAG}"
 
 gcloud run deploy scoopcast-api \
-  --image="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/scoopcast-api:${IMAGE_TAG}" \
+  --image="gcr.io/${PROJECT_ID}/scoopcast-api:${IMAGE_TAG}" \
+  --project="$PROJECT_ID" \
   --region="$REGION" \
   --port=8080 \
   --memory=8Gi \
   --cpu=4 \
   --timeout=900 \
   --max-instances=1 \
-  --allow-unauthenticated
+  --no-invoker-iam-check
 ```
 
-The API loads TimesFM when the container starts and may download model weights on its first start. Confirm the service is ready before building the frontend:
+The API loads TimesFM when the container starts and may download model weights on its first start. Gemini insights fall back to calculated summaries unless `GEMINI_API_KEY` is configured. For Gemini, store the key in Secret Manager and attach it with `--set-secrets="GEMINI_API_KEY=YOUR_SECRET_NAME:latest"`; do not put the key directly in a command or commit it.
+
+Confirm the service is ready before building the frontend:
 
 ```bash
 API_URL="$(gcloud run services describe scoopcast-api --region="$REGION" --format='value(status.url)')"
-curl "$API_URL/api/health"
+curl -i "$API_URL/api/health"
 ```
 
 ## Build and deploy the dashboard
@@ -57,13 +56,14 @@ The API URL is embedded in the frontend at build time:
 ```bash
 gcloud builds submit . \
   --config=project/cloudbuild.yaml \
-  --substitutions="_REGION=${REGION},_REPOSITORY=${REPOSITORY},_IMAGE_TAG=${IMAGE_TAG},_API_URL=${API_URL}"
+  --substitutions="_IMAGE_TAG=${IMAGE_TAG},_API_URL=${API_URL}"
 
 gcloud run deploy scoopcast-web \
-  --image="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/scoopcast-web:${IMAGE_TAG}" \
+  --image="gcr.io/${PROJECT_ID}/scoopcast-web:${IMAGE_TAG}" \
+  --project="$PROJECT_ID" \
   --region="$REGION" \
   --port=8080 \
-  --allow-unauthenticated
+  --no-invoker-iam-check
 ```
 
 ## Demo deployment limitations
