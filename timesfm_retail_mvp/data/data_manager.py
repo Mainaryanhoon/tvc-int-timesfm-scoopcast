@@ -81,7 +81,7 @@ def aggregate_for_series(df: pd.DataFrame, scenario: str, series: str) -> pd.Dat
     out = out.sort_values(cfg.date_col)
     if out[cfg.date_col].duplicated().any():
         agg = {cfg.target_col: "sum"}
-        for c in cfg.future_signals + cfg.past_only_signals:
+        for c in dict.fromkeys(cfg.future_signals + cfg.past_only_signals + ["current_inventory"]):
             if c not in out.columns: continue
             agg[c] = "mean" if pd.api.types.is_numeric_dtype(out[c]) else "first"
         out = out.groupby(cfg.date_col, as_index=False).agg(agg)

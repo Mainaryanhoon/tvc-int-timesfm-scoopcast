@@ -247,6 +247,7 @@ def forecast_inventory(
     return {
         "forecast": forecast,
         "projected_inventory": projected,
+        "scheduled_receipts": receipts,
         "safety_stock": safety_stock,
         "status": status,
         "current_inventory": current_inventory,

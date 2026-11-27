@@ -1,6 +1,9 @@
 from dataclasses import dataclass, field
 from typing import Dict, List
 
+# Product surfaces only these scenario tabs in the UI (Viewership remains in SCENARIOS for later).
+VISIBLE_SCENARIOS: tuple[str, ...] = ("Sales", "Revenue", "Inventory")
+
 @dataclass(frozen=True)
 class ScenarioConfig:
     name: str
@@ -17,25 +20,44 @@ class ScenarioConfig:
 
 SCENARIOS = {
     "Sales": ScenarioConfig(
-        name="Sales", company="Frostline Creamery", file="retail_sales_revenue_v3.csv",
-        date_col="date", target_col="units_sold", series_col="product_name", unit="units", horizon_default=30,
+        name="Sales", company="Aura Fashion", file="aura_apparel_sales_v1.csv",
+        date_col="date", target_col="units_sold", series_col="product_name", unit="units", horizon_default=50,
         past_only_signals=[],
         future_signals=["temperature_c", "footfall_index", "festival", "holiday", "promotion_active"],
-        signal_labels={"temperature_c": "Temperature", "footfall_index": "Footfall", "festival": "Festival", "holiday": "Holiday", "promotion_active": "Promotion"},
+        signal_labels={
+            "temperature_c": "Weather / Temp Index",
+            "footfall_index": "Store Footfall",
+            "festival": "Runway / Influencer Drop",
+            "holiday": "Holiday Calendar",
+            "promotion_active": "Seasonal Sale",
+        },
     ),
     "Revenue": ScenarioConfig(
-        name="Revenue", company="Frostline Creamery", file="retail_sales_revenue_v3.csv",
-        date_col="date", target_col="revenue", series_col="product_name", unit="₹", horizon_default=30,
+        name="Revenue", company="Aura Fashion", file="aura_apparel_sales_v1.csv",
+        date_col="date", target_col="revenue", series_col="product_name", unit="USD", horizon_default=50,
         past_only_signals=[],
         future_signals=["temperature_c", "footfall_index", "festival", "holiday", "promotion_active"],
-        signal_labels={"temperature_c": "Temperature", "footfall_index": "Footfall", "festival": "Festival", "holiday": "Holiday", "promotion_active": "Promotion"},
+        signal_labels={
+            "temperature_c": "Weather / Temp Index",
+            "footfall_index": "Store Footfall",
+            "festival": "Runway / Influencer Drop",
+            "holiday": "Holiday Calendar",
+            "promotion_active": "Seasonal Sale",
+        },
     ),
     "Inventory": ScenarioConfig(
-        name="Inventory", company="Apex Motors", file="automotive_inventory_v1.csv",
-        date_col="date", target_col="component_demand", series_col="component_id", unit="components", horizon_default=30,
+        name="Inventory", company="Aura Fashion", file="aura_apparel_inventory_v1.csv",
+        date_col="date", target_col="component_demand", series_col="component_id", unit="units", horizon_default=50,
         past_only_signals=["supplier_lead_time_days", "supplier_disruption"],
         future_signals=["planned_production_units", "scheduled_receipts", "plant_maintenance", "festival"],
-        signal_labels={"planned_production_units": "Planned Production", "scheduled_receipts": "Scheduled Receipts", "plant_maintenance": "Plant Maintenance", "festival": "Festival", "supplier_lead_time_days": "Supplier Lead Time", "supplier_disruption": "Supplier Disruption"},
+        signal_labels={
+            "planned_production_units": "Planned Replenishment",
+            "scheduled_receipts": "Inbound Receipts",
+            "plant_maintenance": "DC Blackout",
+            "festival": "Runway / Influencer Drop",
+            "supplier_lead_time_days": "Supplier Lead Time",
+            "supplier_disruption": "Mill Disruption",
+        },
     ),
     "Viewership": ScenarioConfig(
         name="Viewership", company="StreamPulse", file="ott_viewership_v1.csv",

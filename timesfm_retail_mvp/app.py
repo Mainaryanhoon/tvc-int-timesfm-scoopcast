@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from config import SCENARIOS
+from config import SCENARIOS, VISIBLE_SCENARIOS
 from data.data_manager import load_csv, series_options
 from forecast.timesfm3_engine import TimesFM3Engine
 from scenarios.retail import forecast_retail
@@ -21,34 +21,20 @@ from forecast.architecture import build_forecast_result
 from dashboard.executive_summary import render_executive_summary
 from dashboard.charts import render_business_forecast_chart, render_inventory_chart
 from dashboard.pdf_generator import generate_pdf_report
+from dashboard.gemini_theme import GEMINI_STYLES, PARTNER_LOCKUP, PRODUCT_NAME, REPORT_PREFIX
 
 
 # ---------------------------------------------------------------------
 # Page & Custom CSS Styling
 # ---------------------------------------------------------------------
 st.set_page_config(
-    page_title="ScoopCast — Demand Planner",
-    page_icon="◈",
+    page_title=f"{PRODUCT_NAME} · {PARTNER_LOCKUP}",
+    page_icon="✦",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-st.markdown(
-    """
-<style>
-.block-container { max-width: 1440px; padding-top: 1.25rem; padding-bottom: 4rem; }
-.scoop-hero { padding: 1.25rem 1.5rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #ffffff; margin-bottom: 1.25rem; }
-.scoop-eyebrow { font-size: .72rem; letter-spacing: .12em; font-weight: 700; color: #d93662; text-transform: uppercase; }
-.scoop-title { font-size: 2.1rem; font-weight: 800; color: #0f172a; line-height: 1.1; margin-top: .2rem; }
-.scoop-subtitle { color: #64748b; font-size: .92rem; margin-top: .3rem; }
-.insight-card { padding: 1rem 1.1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff; min-height: 105px; }
-.insight-title { font-size: .76rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .06em; }
-.insight-value { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-top: .35rem; }
-.muted { color: #64748b; font-size: .88rem; }
-</style>
-""",
-    unsafe_allow_html=True,
-)
+st.markdown(f"<style>{GEMINI_STYLES}</style>", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------
@@ -76,19 +62,34 @@ def clear_result_if_context_changed(context):
 # Header
 # ---------------------------------------------------------------------
 st.markdown(
-    """
-<div class="scoop-hero">
-    <div class="scoop-eyebrow">Enterprise Demand Planner</div>
-    <div class="scoop-title">SCOOPCAST</div>
-    <div class="scoop-subtitle">
-        Actionable business forecasting without technical complexity.
+    f"""
+<div class="gemini-shell">
+    <div class="gemini-topbar">
+        <div class="gemini-partner"><span class="gemini-dot"></span> {PARTNER_LOCKUP}</div>
+        <div class="gemini-partner" style="text-transform:none;letter-spacing:0;font-weight:500;">
+            Powered by Google TimesFM 3.0
+        </div>
+    </div>
+    <div class="gemini-hero">
+        <div class="gemini-partner" style="text-transform:none;letter-spacing:.02em;">Enterprise forecasting workspace</div>
+        <div class="gemini-title">{PRODUCT_NAME}</div>
+        <div class="gemini-subtitle">
+            Upload your existing operational data, configure business signals, and receive
+            executive-ready forecasts with plain-language rationale and recommended actions.
+        </div>
+        <div class="gemini-pill-row">
+            <span class="gemini-pill">Sales</span>
+            <span class="gemini-pill">Revenue</span>
+            <span class="gemini-pill">Inventory</span>
+        </div>
     </div>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
-mode = st.radio("Forecast scenario", list(SCENARIOS), horizontal=True, label_visibility="collapsed")
+scenario_options = [name for name in VISIBLE_SCENARIOS if name in SCENARIOS]
+mode = st.radio("Forecast scenario", scenario_options, horizontal=True, label_visibility="collapsed")
 cfg = SCENARIOS[mode]
 
 
@@ -357,7 +358,7 @@ pdf_bytes = generate_pdf_report(
 st.download_button(
     label="📄 Download PDF Report",
     data=pdf_bytes,
-    file_name=f"ScoopCast_{cfg.company}_{forecast.horizon_days}d.pdf",
+    file_name=f"{REPORT_PREFIX}_{cfg.company}_{forecast.horizon_days}d.pdf",
     mime="application/pdf",
     type="primary"
 )

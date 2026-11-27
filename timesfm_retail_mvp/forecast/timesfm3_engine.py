@@ -1,9 +1,19 @@
 from __future__ import annotations
 from dataclasses import dataclass
+import os
+from pathlib import Path
 import numpy as np
 import pandas as pd
 
 from config import CHECKPOINT, QUANTILE_LEVELS
+
+
+def _use_cached_weights() -> bool:
+    """Prefer the local Hugging Face snapshot when it is already on disk."""
+    if os.environ.get("HF_HUB_OFFLINE") == "1":
+        return True
+    snapshots = Path.home() / ".cache/huggingface/hub/models--google--timesfm-3.0-pytorch/snapshots"
+    return snapshots.is_dir() and any(snapshots.iterdir())
 
 @dataclass
 class ForecastResult:
@@ -21,6 +31,7 @@ class TimesFM3Engine:
             checkpoint_path=CHECKPOINT,
             per_core_batch_size=batch_size,
             device=device,
+            local_files_only=_use_cached_weights(),
         ))
 
     @staticmethod
